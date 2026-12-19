@@ -31,22 +31,40 @@ component {
             setDeployVersion();
         }
 
-        // Staff-only areas: the admin dashboard and the StatsApp need the staff login
-        // (pages/Login/login.cfm → checkCredentials.cfm sets session.loggedIn).
-        // Both pages also embed application.adminApiKey in their JavaScript.
-        if (isStaffOnlyPath(CGI.SCRIPT_NAME) AND NOT isStaffSession()) {
-            if (CGI.REQUEST_METHOD EQ "GET") {
-                location(url = "/pages/Login/login.cfm", addToken = false);
-            }
-            cfheader(statusCode = 403, statusText = "Forbidden");
-            writeOutput("Forbidden");
-            abort;
+        // Admin dashboard: only the player accounts listed in adminPlayerIDs(), signed in
+        // through the player login (pages/Login/captains_login.cfm). The StatsApp also accepts
+        // the shared stat-keeper login (pages/Login/login.cfm -> checkCredentials.cfm).
+        // Both areas embed application.adminApiKey in their JavaScript.
+        if (findNoCase("/admin-dashboard/", CGI.SCRIPT_NAME) EQ 1 AND NOT isAdminSession()) {
+            denyAccess("/pages/Login/captains_login.cfm");
+        }
+        if (findNoCase("/pages/StatsApp/", CGI.SCRIPT_NAME) EQ 1 AND NOT (isStaffSession() OR isAdminSession())) {
+            denyAccess("/pages/Login/login.cfm");
         }
     }
 
-    private boolean function isStaffOnlyPath(required string scriptName) {
-        return findNoCase("/admin-dashboard/", arguments.scriptName) EQ 1
-            OR findNoCase("/pages/StatsApp/", arguments.scriptName) EQ 1;
+    private void function denyAccess(required string loginUrl) {
+        if (CGI.REQUEST_METHOD EQ "GET") {
+            location(url = arguments.loginUrl, addToken = false);
+        }
+        cfheader(statusCode = 403, statusText = "Forbidden");
+        writeOutput("Forbidden");
+        abort;
+    }
+
+    // Player IDs allowed into the admin dashboard. ADMIN_PLAYER_IDS (comma-separated) overrides.
+    private string function adminPlayerIDs() {
+        var env = server.system.environment;
+        if (structKeyExists(env, "ADMIN_PLAYER_IDS") AND len(trim(env.ADMIN_PLAYER_IDS))) {
+            return replace(env.ADMIN_PLAYER_IDS, " ", "", "all");
+        }
+        return "1001,536"; // Tim, Rich
+    }
+
+    private boolean function isAdminSession() {
+        return structKeyExists(session, "playerLoggedIn") AND isBoolean(session.playerLoggedIn) AND session.playerLoggedIn
+            AND structKeyExists(session, "playerID") AND val(session.playerID) GT 0
+            AND listFind(adminPlayerIDs(), val(session.playerID)) GT 0;
     }
 
     private boolean function isStaffSession() {
