@@ -1,86 +1,37 @@
-name: Deploy to Hostek Production
+name: Deploy to DigitalOcean Production
 
 # Trigger: runs on every push to the main branch
 on:
   push:
     branches:
       - main
+  # Allow a manual redeploy from the Actions tab
+  workflow_dispatch:
 
 jobs:
   deploy:
-    name: FTP Deploy
+    name: SSH Deploy
     runs-on: ubuntu-latest
 
     steps:
-      # Step 1: Check out the repository so the runner has the source files.
-      # Only tracked files are checked out — anything in .gitignore (api-keys.cfm,
-      # WEB-INF/, .env, boxscores/, etc.) is never present on the runner.
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      # Step 2: No build step needed.
-      # Compiled CSS (assets/css/) is already committed to git, so Gulp does not
-      # need to run in CI. If you ever move to uncommitted SCSS-only, add an
-      # npm install + gulp compile-scss step here before deployment.
-
-      # Step 3: Stamp this deploy with the commit SHA + timestamp so the running
-      # app can report which build is live (read by Application.cfc at runtime).
-      - name: Generate deploy version file
-        run: |
-          echo "$(git rev-parse --short HEAD) @ $(date -u +'%Y-%m-%d %H:%M:%S UTC')" > version.txt
-
-      # Step 4: Upload changed files to Hostek via FTPS.
-      # FTP-Deploy-Action v4 maintains a .ftp-deploy-sync-state.json file on the
-      # server to track what has already been uploaded — only modified or new files
-      # are transferred on each run, keeping deploys fast.
-      - name: Deploy to Hostek via FTPS
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      # The droplet (roundleague-web) holds a git clone of this repo in
+      # /opt/roundleague/app. Deploying = pull the latest main there and
+      # restart Lucee. Files that are not in git (api-keys.cfm,
+      # pages/boxscore/config.cfm, player photo uploads) live only on the
+      # server and are never touched by a pull.
+      #
+      # scripts/deploy.sh on the server:
+      #   git pull --ff-only, writes version.txt (commit + time, read by
+      #   Application.cfc), then `docker compose restart lucee`.
+      #
+      # Repository secrets required:
+      #   DO_HOST     droplet IP address
+      #   DO_SSH_KEY  private key whose public half is in
+      #               /root/.ssh/authorized_keys on the droplet
+      - name: Pull and restart on the droplet
+        uses: appleboy/ssh-action@v1.2.0
         with:
-          # Hostek FTP credentials — stored as GitHub repository secrets
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-
-          # Hostek does not support TLS on FTP (returns 534), so plain FTP is used.
-          # Credentials are transmitted unencrypted — acceptable since GitHub's
-          # secrets are never logged and this is a controlled CI environment.
-          protocol: ftp
-
-          # Remote destination — Hostek production web root
-          server-dir: /wwwroot/
-
-          # Local source — repository root
-          local-dir: ./
-
-          # Do NOT wipe the server before uploading. This preserves files that
-          # exist on the server but are not in git (e.g. api-keys.cfm, user uploads).
-          dangerous-clean-slate: false
-
-          # Files to exclude from upload. Note: files already in .gitignore are
-          # never checked out by actions/checkout, so they don't need to be listed
-          # here. This list only covers files that ARE in git but should not go
-          # to production.
-          exclude: |
-            [
-              "**/.git*",
-              "**/.git*/**",
-              "**/node_modules/**",
-              ".vscode/**",
-              ".gitattributes",
-              ".DS_Store",
-              "README.md",
-              "CHANGELOG.md",
-              "docker-compose.yml",
-              "setup.sh",
-              "gulpfile.js",
-              "package.json",
-              "package-lock.json",
-              "admin-dashboard/gulpfile.js",
-              "admin-dashboard/package.json",
-              "admin-dashboard/package-lock.json",
-              ".env.example",
-              ".cfconfig.json",
-              "api-keys.example.cfm",
-              "docs/**",
-              "scripts/*.sql"
-            ]
+          host: ${{ secrets.DO_HOST }}
+          username: root
+          key: ${{ secrets.DO_SSH_KEY }}
+          script: /opt/roundleague/scripts/deploy.sh

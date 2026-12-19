@@ -9,3 +9,4 @@ MVP.md
 # Docker / local dev — credentials and DB dump files (get from lead dev)
 .env
 db/*.sql
+version.txt

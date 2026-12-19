@@ -24,7 +24,7 @@ docker compose restart lucee   # if .cfm changes aren't reflected after a hard r
 - `api-keys.cfm` (gitignored, copy from `api-keys.example.cfm`) holds `application.stripeSecretKey` and `application.adminApiKey`, loaded into application scope in `Application.cfc`.
 - No automated test suite and no lint command exist in this repo.
 
-**Deployment**: every push to `main` triggers `.github/workflows/deploy.yml`, which FTP-deploys the repo directly to Hostek production — no build step, no staging environment, no CI checks gating it. Compiled CSS is committed to git, not generated in CI. Treat a push to `main` as an immediate production deploy.
+**Deployment**: every push to `main` triggers `.github/workflows/deploy.yml`, which SSHes into the DigitalOcean droplet (`roundleague-web`) and runs `/opt/roundleague/scripts/deploy.sh`: `git pull --ff-only` in `/opt/roundleague/app`, write `version.txt`, then `docker compose restart lucee`. Production runs the same `ortussolutions/commandbox:lucee-light` + MySQL 8 setup as local dev, behind Caddy (automatic HTTPS). No build step, no staging environment, no CI checks gating it. Compiled CSS is committed to git, not generated in CI. Treat a push to `main` as an immediate production deploy. Untracked production-only files (`api-keys.cfm`, `pages/boxscore/config.cfm`, player photo uploads) live only on the droplet and are never touched by a pull.
 
 ## Architecture
 
