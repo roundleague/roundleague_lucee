@@ -30,9 +30,38 @@ component {
         if (NOT isDefined("application.deployVersion")) {
             setDeployVersion();
         }
+
+        // Staff-only areas: the admin dashboard and the StatsApp need the staff login
+        // (pages/Login/login.cfm → checkCredentials.cfm sets session.loggedIn).
+        // Both pages also embed application.adminApiKey in their JavaScript.
+        if (isStaffOnlyPath(CGI.SCRIPT_NAME) AND NOT isStaffSession()) {
+            if (CGI.REQUEST_METHOD EQ "GET") {
+                location(url = "/pages/Login/login.cfm", addToken = false);
+            }
+            cfheader(statusCode = 403, statusText = "Forbidden");
+            writeOutput("Forbidden");
+            abort;
+        }
+    }
+
+    private boolean function isStaffOnlyPath(required string scriptName) {
+        return findNoCase("/admin-dashboard/", arguments.scriptName) EQ 1
+            OR findNoCase("/pages/StatsApp/", arguments.scriptName) EQ 1;
+    }
+
+    private boolean function isStaffSession() {
+        return structKeyExists(session, "loggedIn") AND isBoolean(session.loggedIn) AND session.loggedIn
+            AND structKeyExists(session, "currentSessionUserID") AND val(session.currentSessionUserID) GT 0;
     }
 
     private function setApiBase() {
+        // Production sets API_BASE in docker-compose. Without it, the first request after a
+        // restart decided the URL — and the container's own health check hits 127.0.0.1,
+        // which pinned production to http://localhost:3001.
+        if (structKeyExists(server.system.environment, "API_BASE") AND len(trim(server.system.environment.API_BASE))) {
+            application.apiBase = trim(server.system.environment.API_BASE);
+            return;
+        }
         if (CGI.SERVER_NAME contains "localhost" OR CGI.SERVER_NAME contains "127.0.0.1") {
             application.apiBase = "http://localhost:3001";
         } else {
