@@ -5,9 +5,15 @@
 <link href="playerPhotos.css?v=1.0" rel="stylesheet">
 
 <cfif isDefined("form.deletePhoto")>
-    <cfset deletePath = expandPath("/assets/img/PlayerProfiles/#form.deletePhotoPlayerID#.jpg")>
-    <cfif FileExists(deletePath)>
-        <cffile action="delete" file="#deletePath#">
+    <!--- Delete every photo for this player whatever its extension or letter case (Linux is case-sensitive) --->
+    <cfset photoDir = expandPath("/assets/img/PlayerProfiles/")>
+    <cfset deleteID = val(form.deletePhotoPlayerID)>
+    <cfif deleteID GT 0>
+        <cfloop array="#directoryList(photoDir, false, 'name')#" index="photoName">
+            <cfif listFindNoCase("#deleteID#.jpg,#deleteID#.jpeg,#deleteID#.png", photoName)>
+                <cffile action="delete" file="#photoDir#/#photoName#">
+            </cfif>
+        </cfloop>
     </cfif>
     <!-- The actual snackbar -->
     <div id="snackbar">Photo deleted</div>
