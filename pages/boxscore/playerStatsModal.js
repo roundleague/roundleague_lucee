@@ -35,10 +35,22 @@ function openPlayerStatsModal(
 
   // Set player photo with fallback
   var photoImg = document.getElementById("modalPlayerPhoto");
+  // Linux is case-sensitive: try .JPG, then .jpg, then the default photo
+  var photoCandidates = [
+    "/assets/img/PlayerProfiles/" + playerID + ".JPG",
+    "/assets/img/PlayerProfiles/" + playerID + ".jpg",
+    "/assets/img/PlayerProfiles/default.JPG"
+  ];
+  var photoIndex = 0;
   photoImg.onerror = function () {
-    this.src = "/assets/img/PlayerProfiles/default.JPG";
+    photoIndex++;
+    if (photoIndex < photoCandidates.length) {
+      this.src = photoCandidates[photoIndex];
+    } else {
+      this.onerror = null;
+    }
   };
-  photoImg.src = "/assets/img/PlayerProfiles/" + playerID + ".JPG";
+  photoImg.src = photoCandidates[0];
 
   // Hide the download preview if it was showing from a previous use
   var previewContainer = document.getElementById("pogModalDownloadPreview");

@@ -161,12 +161,8 @@
 <div class="hover-table-layout">
     <div class="listing-item">
         <div class="image">
-        	<cfset imgPath = "/assets/img/PlayerProfiles/#getPointsLeaders.playerID#.JPG">
-		    <cfif FileExists(imgPath)>
-            	<img class="playerPic" src="#imgPath#" alt="image">
-            <cfelse>
-            	<img class="playerPic" src="/assets/img/PlayerProfiles/default.JPG">
-            </cfif>
+        	<cfset imgPath = createObject("component", "library.photos").playerPhotoURL(getPointsLeaders.playerID)>
+            <img class="playerPic" src="#imgPath#" alt="image">
               <div class="caption">
                 <h1 class="noTopSpace catTitle">Points</h1>
               </div>
@@ -189,12 +185,8 @@
     </div>
     <div class="listing-item">
         <div class="image">
-        	<cfset imgPath = "/assets/img/PlayerProfiles/#getReboundsLeaders.playerID#.JPG">
-		    <cfif FileExists(imgPath)>
-            	<img class="playerPic" src="#imgPath#" alt="image">
-            <cfelse>
-            	<img class="playerPic" src="/assets/img/PlayerProfiles/default.JPG">
-            </cfif>
+        	<cfset imgPath = createObject("component", "library.photos").playerPhotoURL(getReboundsLeaders.playerID)>
+            <img class="playerPic" src="#imgPath#" alt="image">
               <div class="caption">
                 <h1 class="noTopSpace catTitle">Rebounds</h1>
               </div>
@@ -217,12 +209,8 @@
     </div>
     <div class="listing-item">
         <div class="image">
-        	<cfset imgPath = "/assets/img/PlayerProfiles/#getAssistsLeaders.playerID#.JPG">
-		    <cfif FileExists(imgPath)>
-            	<img class="playerPic" src="#imgPath#" alt="image">
-            <cfelse>
-            	<img class="playerPic" src="/assets/img/PlayerProfiles/default.JPG">
-            </cfif>
+        	<cfset imgPath = createObject("component", "library.photos").playerPhotoURL(getAssistsLeaders.playerID)>
+            <img class="playerPic" src="#imgPath#" alt="image">
               <div class="caption">
                 <h1 class="noTopSpace catTitle">Assists</h1>
               </div>
@@ -244,12 +232,8 @@
     </div>
     <div class="listing-item">
         <div class="image">
-            <cfset imgPath = "/assets/img/PlayerProfiles/#get3FGMLeaders.playerID#.JPG">
-            <cfif FileExists(imgPath)>
-                <img class="playerPic" src="#imgPath#" alt="image">
-            <cfelse>
-                <img class="playerPic" src="/assets/img/PlayerProfiles/default.JPG">
-            </cfif>
+            <cfset imgPath = createObject("component", "library.photos").playerPhotoURL(get3FGMLeaders.playerID)>
+            <img class="playerPic" src="#imgPath#" alt="image">
               <div class="caption">
                 <h1 class="noTopSpace catTitle">3 Pointers</h1>
               </div>
@@ -271,12 +255,8 @@
     </div>
     <div class="listing-item">
         <div class="image">
-            <cfset imgPath = "/assets/img/PlayerProfiles/#getStealsLeaders.playerID#.JPG">
-            <cfif FileExists(imgPath)>
-                <img class="playerPic" src="#imgPath#" alt="image">
-            <cfelse>
-                <img class="playerPic" src="/assets/img/PlayerProfiles/default.JPG">
-            </cfif>
+            <cfset imgPath = createObject("component", "library.photos").playerPhotoURL(getStealsLeaders.playerID)>
+            <img class="playerPic" src="#imgPath#" alt="image">
               <div class="caption">
                 <h1 class="noTopSpace catTitle">Steals</h1>
               </div>
@@ -298,12 +278,8 @@
     </div>
     <div class="listing-item">
         <div class="image">
-            <cfset imgPath = "/assets/img/PlayerProfiles/#getBlocksLeaders.playerID#.JPG">
-            <cfif FileExists(imgPath)>
-                <img class="playerPic" src="#imgPath#" alt="image">
-            <cfelse>
-                <img class="playerPic" src="/assets/img/PlayerProfiles/default.JPG">
-            </cfif>
+            <cfset imgPath = createObject("component", "library.photos").playerPhotoURL(getBlocksLeaders.playerID)>
+            <img class="playerPic" src="#imgPath#" alt="image">
               <div class="caption">
                 <h1 class="noTopSpace catTitle">Blocks</h1>
               </div>

@@ -40,15 +40,8 @@
 		<div class="row" style="align-items: center">
 		  <div class="column">
 		    <div class="card">
-		      <cfset imgPath = "/assets/img/PlayerProfiles/#url.playerID#.JPG">
-		      <cfset altPath = "/assets/img/PlayerProfiles/#getPlayerData.teamName#/#getPlayerData.FirstName# #getPlayerData.lastName# - 1.JPG"> <!--- Alt Path so we don't have to reorder pictures for now lol --->
-		      <cfif FileExists(imgPath)>
-		      	<img src="/assets/img/PlayerProfiles/#url.playerID#.JPG" alt="Player Photo" style="width:100%">
-		      <cfelseif FileExists(altPath)>
-		      	<img src="/assets/img/PlayerProfiles/#getPlayerData.teamName#/#getPlayerData.FirstName# #getPlayerData.lastName# - 1.JPG" alt="Player Photo" style="width:100%">
-		      <cfelse>
-				<img src="/assets/img/PlayerProfiles/default.JPG" alt="Player Photo" style="width:100%">
-		      </cfif>
+		      <cfset playerPhoto = createObject("component", "library.photos").playerPhotoURL(url.playerID, getPlayerData.teamName, getPlayerData.FirstName, getPlayerData.lastName)>
+		      <img src="#playerPhoto#" alt="Player Photo" style="width:100%">
 		      <div class="container">
 		        <h2>#getPlayerData.firstName# #getPlayerData.LastName#</h2>
 		      </div>

@@ -91,12 +91,8 @@
         <div class="player-header-card">
             <div class="player-header-content">
                 <div class="player-photo-wrapper">
-                    <cfset imgPath = "/assets/img/PlayerProfiles/#url.playerID#.JPG">
-                    <cfif FileExists(imgPath)>
-                        <img src="/assets/img/PlayerProfiles/#url.playerID#.JPG" alt="Player Photo" class="player-photo">
-                    <cfelse>
-                        <img src="/assets/img/PlayerProfiles/default.JPG" alt="Player Photo" class="player-photo">
-                    </cfif>
+                    <cfset playerPhoto = createObject("component", "library.photos").playerPhotoURL(url.playerID, getPlayerData.teamName, getPlayerData.FirstName, getPlayerData.lastName)>
+                    <img src="#playerPhoto#" alt="Player Photo" class="player-photo">
                     <cfif len(trim(getPlayerData.teamName))>
                         <span class="team-badge">#getPlayerData.teamName#</span>
                     </cfif>
