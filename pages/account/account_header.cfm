@@ -20,25 +20,7 @@
 </cfquery>
 
 <!--- Photo logic --->
-<cfset playerPhoto = ''>
-<cfset imgPath = "/assets/img/PlayerProfiles/#url.playerID#.JPG">
-<cfset defaultPath = "/assets/img/PlayerProfiles/default.JPG">
-
-<!--- If player is on team, use the team path --->
-<cfif getPlayerData.recordCount GT 0>
-    <cfset altPath = "/assets/img/PlayerProfiles/#getPlayerData.teamName#/#getPlayerData.FirstName# #getPlayerData.lastName# - 1.JPG">
-<cfelse>
-    <!--- For free agents, just set altPath to default since we don't have a team name --->
-    <cfset altPath = defaultPath>
-</cfif>
-
-<cfif FileExists(imgPath)>
-    <cfset playerPhoto = imgPath>
-<cfelseif FileExists(altPath)>
-    <cfset playerPhoto = altPath>
-<cfelse>
-    <cfset playerPhoto = defaultPath>
-</cfif>
+<cfset playerPhoto = createObject("component", "library.photos").playerPhotoURL(url.playerID, (getPlayerData.recordCount GT 0 ? getPlayerData.teamName : ""), (getPlayerData.recordCount GT 0 ? getPlayerData.FirstName : ""), (getPlayerData.recordCount GT 0 ? getPlayerData.lastName : ""))>
 
 <div class="main" style="background-color: var(--background-light);">
     <div class="section">

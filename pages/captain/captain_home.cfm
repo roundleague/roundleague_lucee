@@ -49,18 +49,7 @@
 </cfquery>
 
 <!--- Photo logic --->
-<cfset playerPhoto = ''>
-<cfset imgPath = "/assets/img/PlayerProfiles/#url.playerID#.JPG">
-<cfset altPath = "/assets/img/PlayerProfiles/#getPlayerData.teamName#/#getPlayerData.FirstName# #getPlayerData.lastName# - 1.JPG">
-<cfset defaultPath = "/assets/img/PlayerProfiles/default.JPG">
-
-<cfif FileExists(imgPath)>
-	<cfset playerPhoto = imgPath>
-<cfelseif FileExists(altPath)>
-	<cfset playerPhoto = altPath>
-<cfelse>
-	<cfset playerPhoto = defaultPath>
-</cfif>
+<cfset playerPhoto = createObject("component", "library.photos").playerPhotoURL(url.playerID, (getPlayerData.recordCount GT 0 ? getPlayerData.teamName : ""), (getPlayerData.recordCount GT 0 ? getPlayerData.FirstName : ""), (getPlayerData.recordCount GT 0 ? getPlayerData.lastName : ""))>
 
 <div class="main" style="background-color: white;">
     <div class="section text-center">
